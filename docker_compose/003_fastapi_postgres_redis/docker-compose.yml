@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  # ─── FastAPI Application ────────────────────────────────────────────────────
+  fastapi:
+    build: .                          # builds using the Dockerfile in your project root
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"                   # host:container — access app at localhost:8000
+    env_file:
+      - .env                          # load all vars from .env file (never commit .env!)
+    environment:
+      # These can also be set in .env — listed here for documentation clarity
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - SECRET_KEY=${SECRET_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy    # wait for postgres health check to pass before starting
+      redis:
+        condition: service_healthy
+    networks:
+      - app_network
+    restart: unless-stopped
+
+  # ─── PostgreSQL Database ────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine         # alpine = smaller image; pinned to major version
+    container_name: postgres_db
+    # No 'ports' here — Postgres is only reachable by services on app_network
+    # To expose for local debugging: uncomment the next two lines
+    # ports:
+    #   - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # named volume = data survives container restarts
+    networks:
+      - app_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s      # check every 5 seconds
+      timeout: 5s       # fail if no response within 5 seconds
+      retries: 5        # container is "healthy" after 5 consecutive passes
+      start_period: 10s # give Postgres 10s to initialize before health checks start
+
+  # ─── Redis Cache ─────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine             # pinned major version, alpine variant
+    container_name: redis_cache
+    # No ports exposed — only reachable by app_network services
+    volumes:
+      - redis_data:/data              # persist Redis data across restarts
+    networks:
+      - app_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]  # Redis responds "PONG" when healthy
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+# ─── Named Volumes ─────────────────────────────────────────────────────────────
+# Data lives here, managed by Docker. Survives 'docker compose down'.
+# Only destroyed by 'docker compose down -v' (careful in production!)
+volumes:
+  postgres_data:
+  redis_data:
+
+# ─── Networks ──────────────────────────────────────────────────────────────────
+# Explicit internal network. Services communicate by service name (e.g., "postgres").
+# Services NOT on this network cannot reach your database.
+networks:
+  app_network:
+    driver: bridge

@@ -1,0 +1,50 @@
+# Version control — never needed inside the image
+.git
+.gitignore
+
+# Environment files — CRITICAL: never bake secrets into an image
+.env
+.env.*
+*.env
+
+# Python cache — regenerated at runtime, just bloats the image
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments — you're using the container's Python, not a venv
+venv/
+.venv/
+env/
+.env/
+
+# Test artifacts
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+*.coveragerc
+
+# Editor/IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Docker files themselves (not needed inside the container)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Docs and CI config (not needed at runtime)
+docs/
+*.md
+.github/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/

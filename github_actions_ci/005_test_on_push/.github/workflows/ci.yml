@@ -1,0 +1,92 @@
+name: CI — Test on Push
+
+# Trigger: run on every push to any branch, and on every pull request
+on:
+  push:
+    branches: ["**"]       # all branches — catch bugs before they reach main
+  pull_request:
+    branches: ["main"]     # run when PRs target main specifically
+
+# Cancel in-progress runs if a newer commit is pushed (saves CI minutes)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Run Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+
+    # Optional: test against multiple Python versions
+    # Uncomment to add matrix builds
+    # strategy:
+    #   matrix:
+    #     python-version: ["3.11", "3.12"]
+
+    steps:
+      # 1. Check out the repository code
+      - name: Checkout code
+        uses: actions/checkout@v4    # pinned version — never use @main
+
+      # 2. Set up Python with pip caching
+      # cache: "pip" caches pip downloads between runs — reduces install time from ~60s to ~5s
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # pin your exact version
+          cache: "pip"             # cache based on requirements*.txt files
+
+      # 3. Install production dependencies
+      - name: Install dependencies
+        run: pip install --no-cache-dir -r requirements.txt
+
+      # 4. Install test-only dependencies
+      # Keep these in requirements-dev.txt, not requirements.txt
+      - name: Install dev/test dependencies
+        run: pip install --no-cache-dir -r requirements-dev.txt
+
+      # 5. Run linting (fast — catches obvious errors before running tests)
+      # Optional but recommended: fail fast on syntax errors
+      - name: Lint with ruff
+        run: ruff check .
+        # If you don't use ruff, replace with:
+        # run: flake8 . --max-line-length=120
+
+      # 6. Run the test suite
+      # --tb=short: concise tracebacks (readable in CI logs)
+      # -v: verbose — show each test name passing/failing
+      # --cov: generate coverage report (requires pytest-cov in requirements-dev.txt)
+      - name: Run tests
+        run: pytest --tb=short -v --cov=. --cov-report=term-missing
+        env:
+          # Inject test environment variables here
+          # For tests that need a database, either mock it or add a service container below
+          APP_ENV: test
+          SECRET_KEY: test-secret-key-not-real
+          DATABASE_URL: sqlite:///./test.db   # use SQLite for unit tests, no service needed
+
+      # Optional: upload coverage report as an artifact
+      # - name: Upload coverage report
+      #   uses: codecov/codecov-action@v4
+      #   with:
+      #     token: ${{ secrets.CODECOV_TOKEN }}
+
+# ─── If your tests need a real Postgres database ──────────────────────────────
+# Uncomment the services block and update DATABASE_URL to match:
+#
+# services:
+#   postgres:
+#     image: postgres:16-alpine
+#     env:
+#       POSTGRES_USER: testuser
+#       POSTGRES_PASSWORD: testpass
+#       POSTGRES_DB: testdb
+#     ports:
+#       - 5432:5432
+#     options: >-
+#       --health-cmd pg_isready
+#       --health-interval 10s
+#       --health-timeout 5s
+#       --health-retries 5
+#
+# Then use DATABASE_URL: postgresql://testuser:testpass@localhost:5432/testdb

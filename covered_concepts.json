@@ -1,0 +1,105 @@
+{
+  "agent": "devops-deployment-mastery",
+  "last_updated": "2026-03-15",
+  "total_covered": 10,
+  "categories": {
+    "docker_basics": 2,
+    "docker_compose": 1,
+    "github_actions_ci": 2,
+    "github_actions_cd": 0,
+    "vps_setup": 1,
+    "nginx": 1,
+    "ssl_https": 1,
+    "secrets_management": 1,
+    "zero_downtime_deploy": 0,
+    "monitoring_logging": 0,
+    "database_in_prod": 0,
+    "environment_management": 0,
+    "shell_scripting": 0,
+    "domain_dns": 0,
+    "incident_response": 0
+  },
+  "concepts": [
+    {
+      "id": "001",
+      "category": "docker_basics",
+      "slug": "fastapi_dockerfile",
+      "title": "Dockerizing a FastAPI App",
+      "folder": "docker_basics/001_fastapi_dockerfile",
+      "files": ["Dockerfile", ".dockerignore", "README.md"],
+      "date_covered": "2026-03-15"
+    },
+    {
+      "id": "002",
+      "category": "docker_basics",
+      "slug": "multistage_build",
+      "title": "Multi-Stage Docker Build for FastAPI",
+      "folder": "docker_basics/002_multistage_build",
+      "files": ["Dockerfile", "README.md"],
+      "date_covered": "2026-03-15"
+    },
+    {
+      "id": "003",
+      "category": "docker_compose",
+      "slug": "fastapi_postgres_redis",
+      "title": "Multi-Container FastAPI + Postgres + Redis Stack",
+      "folder": "docker_compose/003_fastapi_postgres_redis",
+      "files": ["docker-compose.yml", ".env.example", "README.md"],
+      "date_covered": "2026-03-15"
+    },
+    {
+      "id": "005",
+      "category": "github_actions_ci",
+      "slug": "test_on_push",
+      "title": "Auto-Run Tests on Every Push with GitHub Actions",
+      "folder": "github_actions_ci/005_test_on_push",
+      "files": [".github/workflows/ci.yml", "README.md"],
+      "date_covered": "2026-03-15"
+    },
+    {
+      "id": "006",
+      "category": "github_actions_ci",
+      "slug": "build_push_image",
+      "title": "Build and Push Docker Image to GitHub Container Registry",
+      "folder": "github_actions_ci/006_build_push_image",
+      "files": [".github/workflows/build.yml", "README.md"],
+      "date_covered": "2026-03-15"
+    },
+    {
+      "id": "007",
+      "category": "vps_setup",
+      "slug": "initial_server_setup",
+      "title": "Initial Ubuntu 22.04 VPS Setup",
+      "folder": "vps_setup/007_initial_server_setup",
+      "files": ["setup.sh", "README.md"],
+      "date_covered": "2026-03-15"
+    },
+    {
+      "id": "008",
+      "category": "nginx",
+      "slug": "reverse_proxy_fastapi",
+      "title": "Nginx Reverse Proxy for FastAPI",
+      "folder": "nginx/008_reverse_proxy_fastapi",
+      "files": ["nginx.conf", "README.md"],
+      "date_covered": "2026-03-15"
+    },
+    {
+      "id": "009",
+      "category": "ssl_https",
+      "slug": "certbot_letsencrypt",
+      "title": "HTTPS with Let's Encrypt and Certbot",
+      "folder": "ssl_https/009_certbot_letsencrypt",
+      "files": ["certbot-setup.sh", "README.md"],
+      "date_covered": "2026-03-15"
+    },
+    {
+      "id": "010",
+      "category": "secrets_management",
+      "slug": "github_secrets_env",
+      "title": "Managing Secrets with GitHub Actions and .env Files",
+      "folder": "secrets_management/010_github_secrets_env",
+      "files": [".env.example", ".gitignore", ".github/workflows/deploy-with-secrets.yml", "README.md"],
+      "date_covered": "2026-03-15"
+    }
+  ]
+}
